@@ -1,12 +1,18 @@
 package com.project.helpdesk.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 
 import java.time.Instant;
 
 @Entity
 @Data
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "tickets")
 public class Ticket {
     @Id
@@ -19,18 +25,17 @@ public class Ticket {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    private IssueType issueType;
+
+    @Enumerated(EnumType.STRING)
     private TicketStatus status = TicketStatus.OPEN;
 
     @Enumerated(EnumType.STRING)
     private TicketPriority priority = TicketPriority.MEDIUM;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "created_by")
-    private User createdBy;
+    private Long createdBy;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assigned_to")
-    private User assignedTo;
+    private Long assignedTo;
 
     private Instant createdAt = Instant.now();
     private Instant updatedAt = Instant.now();

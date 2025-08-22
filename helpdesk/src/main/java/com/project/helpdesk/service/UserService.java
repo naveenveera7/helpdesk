@@ -16,14 +16,16 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public User register(String name, String email, String rawPassword) {
+    public User register(User user) {
         User u = new User();
-        u.setName(name);
-        u.setEmail(email);
-        u.setPasswordHash(passwordEncoder.encode(rawPassword));
+        u.setName(user.getName());
+        u.setEmail(user.getEmail());
+        u.setPasswordHash(passwordEncoder.encode(user.getPasswordHash()));
         u.setRole(com.project.helpdesk.model.Role.CUSTOMER);
         return userRepository.save(u);
     }
 
     public Optional<User> findByEmail(String email) { return userRepository.findByEmail(email); }
+    public User getUserById(Long id) { return userRepository.findById(id).orElse(null); }
+
 }
