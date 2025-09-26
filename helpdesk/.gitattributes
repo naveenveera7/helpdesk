@@ -1,2 +1,6 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+; globalError(message,error) -> exceptions(message),super(message)
+; ->controller(new exception(message)->controllerAdvice,exceptionHandler(Class),(exception ex)
+; ->return globalError(ex.getMessage,"error");

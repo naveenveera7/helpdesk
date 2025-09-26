@@ -6,28 +6,24 @@ import com.project.helpdesk.dto.AuthResponse;
 import com.project.helpdesk.model.User;
 import com.project.helpdesk.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequiredArgsConstructor
 public class UserController {
 
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private  AuthenticationManager authManager;
-    @Autowired
-    private JwtUtil jwtUtil;
+    private final UserService userService;
+    private final AuthenticationManager authManager;
+    private final JwtUtil jwtUtil;
 
 
     @PostMapping("/api/auth/register")
-    public ResponseEntity<?> register(@RequestBody User u){
+    public ResponseEntity<User> register(@RequestBody User u){
 
-        return ResponseEntity.ok(userService.register(u));
+        return ResponseEntity.status(201).body(userService.register(u));
     }
 
     @PostMapping("/api/auth/login")
@@ -38,7 +34,7 @@ public class UserController {
     }
 
     @GetMapping("/user/{id}")
-    public ResponseEntity<?> getById(@PathVariable Long id){
+    public ResponseEntity<User> getById(@PathVariable Long id){
         return ResponseEntity.ok(userService.getUserById(id));
     }
 }

@@ -7,7 +7,7 @@ import com.project.helpdesk.model.User;
 import com.project.helpdesk.repository.AgentRepository;
 import com.project.helpdesk.repository.TicketRepository;
 import com.project.helpdesk.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
@@ -18,24 +18,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class TicketService {
 
-    @Autowired
-    private TicketRepository repo;
-    @Autowired
-    private UserRepository userRepo;
-    @Autowired
-    private AgentRepository agentrepo;
+    private final TicketRepository repo;
+
+    private final UserRepository userRepo;
+
+    private final AgentRepository agentRepo;
 
     public Ticket create(Ticket ticket){
+
         Authentication auth= SecurityContextHolder.getContext().getAuthentication();
         String name=auth.getName();
         User u=userRepo.findByEmail(name).orElse(null);
-        List<Agent> candidates=agentrepo.findBySkillAndAvailableTrue(AgentSkill.valueOf(ticket.getIssueType().name()));
+        List<Agent> candidates=agentRepo.findBySkillAndAvailableTrue(AgentSkill.valueOf(ticket.getIssueType().name()));
+        assert u != null;
         ticket.setCreatedBy(u.getId());
         ticket.setAssignedTo(candidates.getFirst().getId());
         Ticket t1=repo.save(ticket);
-        Agent al=agentrepo.findById(candidates.getFirst().getId()).orElse(null);
+        Agent al=agentRepo.findById(candidates.getFirst().getId()).orElse(null);
                 if(al!=null && al.getTickets()==null){
                     al.setTickets(new ArrayList<>());
                     al.getTickets().add(t1.getId());
@@ -43,9 +45,8 @@ public class TicketService {
                     al.getTickets().add(t1.getId());
                 }
 
-        System.out.println(candidates);
-        System.out.println(t1);
-        agentrepo.save(al);
+        assert al != null;
+        agentRepo.save(al);
         return t1;
     }
     public Ticket get(Long id){ return repo.findById(id).orElse(null); }

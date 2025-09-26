@@ -1,27 +1,33 @@
 package com.project.helpdesk.controller;
 
 import com.project.helpdesk.model.Ticket;
+import com.project.helpdesk.model.User;
 import com.project.helpdesk.service.TicketService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.util.ReflectionUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.lang.reflect.Field;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/tickets")
+@RequiredArgsConstructor
 public class TicketController {
 
-    @Autowired
-    private TicketService ticketService;
+    private final TicketService ticketService;
 
 
     @PostMapping("/rise")
     public ResponseEntity<Ticket> create(@RequestBody Ticket ticket){
-
         return ResponseEntity.ok(ticketService.create(ticket));
     }
 
@@ -36,10 +42,12 @@ public class TicketController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> get(@PathVariable Long id){
+    public ResponseEntity<Ticket> get(@PathVariable Long id){
         return ResponseEntity.ok(ticketService.get(id));
     }
+
     @PutMapping("/status/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','AGENT')")
     public ResponseEntity<Ticket> updateStatus(@PathVariable Long id,@RequestBody Ticket t){
         return new ResponseEntity<>(ticketService.updateStatus(id,t), HttpStatus.OK);
     }

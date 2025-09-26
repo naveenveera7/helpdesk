@@ -1,10 +1,10 @@
 package com.project.helpdesk.config;
 
-import com.project.helpdesk.model.User;
+import com.project.helpdesk.repository.AgentRepository;
 import com.project.helpdesk.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -12,16 +12,15 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class CustomUserDetailsService implements UserDetailsService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final AgentRepository agentRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User u = userRepository.findByEmail(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return new org.springframework.security.core.userdetails.User(
-                u.getEmail(), u.getPasswordHash(), List.of(new SimpleGrantedAuthority("ROLE_" + u.getRole().name()))
-        );
+        return userRepository.findByEmail(username).map(u->new User(u.getEmail(),u.getPasswordHash(),List.of(new SimpleGrantedAuthority("ROLE_"+u.getRole().name()))))
+                .orElseGet(()-> agentRepository.findByEmail(username).map(a->new User(a.getEmail(),a.getPasswordHash(),List.of(new SimpleGrantedAuthority("ROLE_"+a.getRole().name())))).orElseThrow(()->new UsernameNotFoundException("User Not found")) );
     }
 }

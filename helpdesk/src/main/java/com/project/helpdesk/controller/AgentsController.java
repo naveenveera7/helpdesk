@@ -5,9 +5,11 @@ import com.project.helpdesk.model.Ticket;
 import com.project.helpdesk.model.TicketStatus;
 import com.project.helpdesk.repository.AgentRepository;
 import com.project.helpdesk.service.TicketService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -15,15 +17,16 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/agents")
+@RequiredArgsConstructor
 public class AgentsController {
 
-    @Autowired
-    private AgentRepository repo;
-    @Autowired
-    private TicketService service;
+    private final AgentRepository repo;
+    private final TicketService service;
+    private final PasswordEncoder passwordEncoder;
 
     @PostMapping("/add")
     public ResponseEntity<Agent> add(@RequestBody Agent a){
+        a.setPasswordHash(passwordEncoder.encode(a.getPasswordHash()));
         return ResponseEntity.ok(repo.save(a));
     }
 
@@ -34,6 +37,7 @@ public class AgentsController {
     }
 
     @GetMapping("/tickets/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','AGENT')")
     public ResponseEntity<List<Ticket>> getTickets(@PathVariable Long id){
         Agent a=repo.findById(id).orElse(null);
 
@@ -48,6 +52,7 @@ public class AgentsController {
         }
     }
     @GetMapping("/closed/{agentId}")
+    @PreAuthorize("hasAnyRole('ADMIN','AGENT')")
     public ResponseEntity<List<Ticket>> getClosedTickets(@PathVariable Long agentId){
         Agent a=repo.findById(agentId).orElse(null);
 
@@ -66,6 +71,7 @@ public class AgentsController {
         }
     }
     @GetMapping("/active/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','AGENT')")
     public ResponseEntity<List<Ticket>> getActiveTickets(@PathVariable Long id){
         Agent a=repo.findById(id).orElse(null);
 

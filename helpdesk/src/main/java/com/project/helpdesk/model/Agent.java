@@ -1,9 +1,5 @@
 package com.project.helpdesk.model;
 
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.Getter;
@@ -30,7 +26,9 @@ public class Agent {
     private AgentSkill skill;
 
     private boolean available=true;
-
+    private String passwordHash;
+    @Enumerated(EnumType.STRING)
+    private Role role;
     private List<Long> tickets=new ArrayList<>();
 
 
